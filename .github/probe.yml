@@ -1,0 +1,41 @@
+name: wzws-probe
+
+# 推上去就会自动跑一次；也可以在 Actions 页面点 "Run workflow" 手动重跑。
+on:
+  push:
+  workflow_dispatch:
+
+# 跑完把结论写回仓库（result.txt），这样外部不用登录也能直接读到结果
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Playwright (复用 runner 自带的 Chrome，不下载浏览器)
+        run: python -m pip install --quiet --upgrade pip playwright
+
+      - name: Check Chrome
+        run: |
+          google-chrome --version || chromium --version || echo "no chrome"
+
+      - name: Probe WZWS layer 1
+        # xvfb 提供虚拟显示，让 Chrome 以「非无头」模式运行
+        run: |
+          xvfb-run -a --server-args="-screen 0 1440x900x24" python probe.py
+
+      - name: Commit result
+        run: |
+          git config user.name  "wzws-probe-bot"
+          git config user.email "wzws-probe-bot@users.noreply.github.com"
+          git add result.txt
+          git commit -m "probe result $(date -u +%FT%TZ)" || echo "no change"
+          git push
