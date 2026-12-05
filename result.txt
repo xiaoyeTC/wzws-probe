@@ -1,0 +1,10 @@
+verdict: PASS
+webgl_renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+elapsed_sec: 11.8
+runner: Linux / ubuntu26
+run_id: 47485623073
+
+waf_response_chain:
+  (11.8, 200, '/waf_zw_verify')
+  (11.8, 200, '/waf_text_verify.html')
+  (11.8, 200, '/waf_text_captcha')
